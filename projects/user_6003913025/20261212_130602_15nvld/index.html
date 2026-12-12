@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Cybersecurity &amp; SOC Guide for Solar Power Plants | SolaTec &amp; Solaro Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --subtle: #eff1f5;
+      --line: #dfe3ea;
+      --text: #151a23;
+      --muted: #5a6573;
+      --accent: #1d4ed8;
+      --tint: #eef3ff;
+      --red: #c62828;
+      --amber: #a86400;
+      --green: #1b7f4c;
+      --code-bg: #111827;
+      --code-text: #d6e4ff;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1218;
+        --surface: #151b24;
+        --subtle: #1b222d;
+        --line: #283241;
+        --text: #e8ecf2;
+        --muted: #9aa6b6;
+        --accent: #7aa2ff;
+        --tint: #172034;
+        --red: #ff7b7b;
+        --amber: #e9a93f;
+        --green: #4cc38a;
+        --code-bg: #0a0e14;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+    /* ── Top navigation ── */
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topnav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0.5rem 1.5rem;
+      display: flex;
+      gap: 0.25rem;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .topnav a {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+    }
+    .topnav a:hover { color: var(--text); background: var(--subtle); }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+
+    /* ── Hero ── */
+    .hero-header { padding-bottom: 2.5rem; margin-bottom: 3rem; border-bottom: 1px solid var(--line); }
+
+    .badge-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      max-width: 22ch;
+    }
+    .hero-subtitle { font-size: 1.1rem; color: var(--muted); max-width: 64ch; margin-bottom: 2.25rem; }
+
+    .hero-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.5rem; }
+    .meta-box { border-top: 2px solid var(--text); padding-top: 0.75rem; }
+    .meta-box-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.15rem; }
+    .meta-box-val { font-size: 0.95rem; font-weight: 600; }
+
+    /* ── Sections ── */
+    .doc-section { margin-bottom: 4.5rem; scroll-margin-top: 4rem; }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--accent);
+      min-width: 2ch;
+      flex-shrink: 0;
+    }
+    .section-title { font-size: 1.6rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+    .section-subtitle { font-size: 0.95rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .doc-section > p.card-text { max-width: 75ch; font-size: 1rem; color: var(--text); }
+    .doc-section h3 { font-size: 1.15rem; font-weight: 600; }
+
+    /* ── Grids ── */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 1.25rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); gap: 1.25rem; }
+
+    /* ── Cards ── */
+    .info-card, .wf-step-card, .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+    .card-title { font-size: 1rem; font-weight: 600; line-height: 1.4; margin-bottom: 0.5rem; }
+    .card-text { font-size: 0.92rem; color: var(--muted); line-height: 1.65; }
+    .card-text strong { color: var(--text); font-weight: 600; }
+    .impact { color: var(--text); font-weight: 500; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+    .info-card ol { color: var(--muted); }
+
+    /* ── Analogy callouts ── */
+    .analogy-box {
+      background: var(--tint);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .analogy-content { font-size: 0.92rem; color: var(--text); line-height: 1.6; }
+    .analogy-title { font-weight: 600; margin-bottom: 0.25rem; }
+    .info-card .analogy-box { padding: 0.7rem 0.9rem; }
+    .info-card .analogy-content { font-size: 0.86rem; }
+
+    /* ── Alerts ── */
+    .alert-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 1.1rem 1.4rem;
+      margin: 1.5rem 0;
+      font-size: 0.92rem;
+    }
+    .alert-red { border-left-color: var(--red); }
+    .alert-amber { border-left-color: var(--amber); }
+    .alert-emerald { border-left-color: var(--green); }
+    .alert-title { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+
+    /* ── Tables ── */
+    .table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+    }
+    table.data-table { width: 100%; min-width: 640px; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+    table.data-table th {
+      background: var(--subtle);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.8rem 1.1rem;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    table.data-table td { padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    table.data-table tr:last-child td { border-bottom: none; }
+
+    /* ── Code ── */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: var(--subtle);
+      color: var(--text);
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+    }
+    .code-snippet {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+      line-height: 1.6;
+      white-space: pre;
+    }
+
+    /* ── Spec lists ── */
+    .spec-list { list-style: none; }
+    .spec-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.88rem;
+    }
+    .spec-item:last-child { border-bottom: none; }
+    .spec-label { color: var(--muted); }
+    .spec-val { font-family: var(--font-mono); font-size: 0.84rem; font-weight: 500; text-align: right; }
+    .is-bad { color: var(--red); }
+    .is-good { color: var(--green); }
+
+    /* ── Workflow ── */
+    .workflow-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin: 2rem 0; }
+    @media (max-width: 900px) { .workflow-row { grid-template-columns: 1fr; } }
+    .wf-step-card { display: flex; flex-direction: column; gap: 0.75rem; }
+    .wf-step-num {
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .wf-step-title { font-size: 1rem; font-weight: 600; }
+    .wf-step-desc { font-size: 0.88rem; color: var(--muted); }
+    .wf-tag {
+      margin-top: auto;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: var(--subtle);
+      border-radius: 4px;
+      padding: 0.35rem 0.6rem;
+    }
+
+    /* ── Dashboard mockup blocks ── */
+    .mockup-container {
+      background: var(--subtle);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+    }
+    .mockup-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+    }
+    .mockup-header-bar h3 { font-size: 1.2rem; font-weight: 600; }
+    .mockup-header-bar p { font-size: 0.88rem; color: var(--muted); }
+    .mockup-tab-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 4px;
+      padding: 0.2rem 0.55rem;
+      white-space: nowrap;
+    }
+
+    .tab-navigator-demo { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; overflow-x: auto; }
+    .tab-item-demo {
+      padding: 0.65rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+    .tab-item-demo.active { color: var(--text); border-bottom-color: var(--accent); }
+
+    .panel { margin-top: 1.25rem; font-size: 0.9rem; }
+
+    /* ── Status pills ── */
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.15rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: var(--surface);
+      white-space: nowrap;
+    }
+    .btn-pill-red { color: var(--red); border-color: color-mix(in srgb, var(--red) 40%, transparent); background: color-mix(in srgb, var(--red) 9%, transparent); }
+    .btn-pill-amber { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, transparent); background: color-mix(in srgb, var(--amber) 9%, transparent); }
+    .btn-pill-emerald { color: var(--green); border-color: color-mix(in srgb, var(--green) 40%, transparent); background: color-mix(in srgb, var(--green) 9%, transparent); }
+    .btn-pill-purple, .btn-pill-cyan { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: var(--tint); }
+    .btn-pill-neutral { color: var(--text); }
+    .panel .btn-pill { font-size: 0.8rem; padding: 0.3rem 0.7rem; }
+
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .pulse-red { background: var(--red); }
+    .pulse-green { background: var(--green); }
+    .pulse-amber { background: var(--amber); }
+
+    /* ── KPIs ── */
+    .kpi-label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    .kpi-value { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; margin-top: 0.5rem; font-variant-numeric: tabular-nums; }
+    .kpi-note { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+
+    /* ── Risk bands ── */
+    .band { border-left: 3px solid var(--line); }
+    .band-low { border-left-color: var(--green); }
+    .band-guarded { border-left-color: var(--accent); }
+    .band-high { border-left-color: var(--amber); }
+    .band-critical { border-left-color: var(--red); }
+    .band-range { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+    .band-name { font-weight: 600; font-size: 0.9rem; margin-top: 0.1rem; }
+    .band-desc { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }
+
+    /* ── Progress bars & stats ── */
+    .mini-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.6rem; }
+    .bar { background: var(--subtle); border-radius: 3px; overflow: hidden; margin-bottom: 0.5rem; }
+    .bar-fill { background: var(--accent); }
+    .bar-note { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+
+    .stat-box { flex: 1; background: var(--subtle); border-radius: 8px; padding: 0.9rem 1rem; }
+    .stat-label { display: block; font-size: 0.8rem; color: var(--muted); }
+    .stat-value { display: block; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
+
+    /* ── Presentation block ── */
+    .callout-label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--green); margin-bottom: 0.3rem; }
+    .callout-quote { font-size: 1.1rem; font-weight: 600; line-height: 1.6; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--line);
+      padding-top: 2rem;
+      margin-top: 4rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    footer p { margin-bottom: 0.35rem; }
+    footer p:first-child { color: var(--text); font-weight: 600; }
+
+    @media (max-width: 640px) {
+      .container { padding: 2rem 1rem 4rem; }
+      .section-header { gap: 0.75rem; }
+      .mockup-container { padding: 1rem; }
+      .mockup-header-bar { flex-direction: column; }
+    }
+
+    @media print {
+      .topnav { display: none; }
+      body { background: #fff; }
+      .info-card, .wf-step-card, .table-wrapper, .mockup-container { break-inside: avoid; }
+    }
+
+  </style>
+</head>
+<body>
+<nav class="topnav" aria-label="Sections"><div class="topnav-inner"><a href="#section-why">Why it matters</a><a href="#section-basics">Basics</a><a href="#section-threats">Threats</a><a href="#section-jobs">SOC jobs</a><a href="#section-engines">Engines</a><a href="#section-risk">Risk score</a><a href="#section-mitre">MITRE ATT&amp;CK</a><a href="#section-kpis">KPIs</a><a href="#section-tabs">Dashboard tabs</a><a href="#section-scenarios">Scenarios</a><a href="#section-sop">Operator SOP</a><a href="#section-presentation">Q&amp;A</a></div></nav>
+
+  <div class="container">
+
+    <!-- ════════════════ HEADER / HERO ════════════════ -->
+    <header class="hero-header">
+      <div class="badge-bar">
+        <span class="badge badge-cyan"> SolaTec / Solaro Energy</span>
+        <span class="badge badge-amber"> ICS / OT Cybersecurity</span>
+        <span class="badge badge-emerald"> Defense Presentation Guide</span>
+        <span class="badge badge-purple"> 100% Beginner Friendly</span>
+      </div>
+
+      <h1 class="hero-title">Industrial Cybersecurity & SOC Module Explained</h1>
+      <p class="hero-subtitle">
+        A complete, friendly, and crystal-clear master guide for electrical and solar engineers. Learn how modern photovoltaic power plants protect high-power inverters, smart sensors, and electrical grids from hackers, unauthorized commands, and cyber-sabotage.
+      </p>
+
+      <div class="hero-meta-grid">
+        <div class="meta-box">
+          <div class="meta-box-label"> Audience</div>
+          <div class="meta-box-val">Solar & Electrical Engineers</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-box-label"> Monitored Protocols</div>
+          <div class="meta-box-val">Modbus/TCP, MQTT, HTTP API</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-box-label"> Core Engines</div>
+          <div class="meta-box-val">Suricata DPI + Fail2Ban + iptables</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-box-label"> Operation Mode</div>
+          <div class="meta-box-val">100% Offline / Local-First SOC</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ════════════════ SECTION 1: WHY CYBERSECURITY ════════════════ -->
+    <section id="section-why" class="doc-section">
+      <div class="section-header">
+        <div class="section-num num-cyan">01</div>
+        <div>
+          <h2 class="section-title">Why Cybersecurity is Essential in a Solar Power Plant</h2>
+          <p class="section-subtitle">Bridging the gap between electrical hardware and cyber vulnerabilities</p>
+        </div>
+      </div>
+
+      <p class="card-text" style="margin-bottom: 1.5rem;">
+        In the past, a solar plant was just physical equipment: photovoltaic silicon panels, copper wiring, transformers, and manual mechanical breakers. There was no internet connection, no microcontrollers communicating over Wi-Fi, and no remote dashboard. To damage anything, an attacker had to physically climb the perimeter fence with a crowbar.
+      </p>
+
+      <p class="card-text" style="margin-bottom: 1.5rem;">
+        <strong>Today, everything is digitized.</strong> Modern solar farms are complex industrial cyber-physical systems. Every inverter has a microcomputer inside. Weather stations send irradiance and temperature readings continuously. Batteries have Battery Management Systems (BMS). The central SCADA computer balances megawatts of power and connects to the regional electric grid.
+      </p>
+
+      <div class="grid-3">
+        <div class="info-card card-stripe-red">
+          <div class="card-title"> Physical & Hardware Damage</div>
+          <p class="card-text">
+            If a hacker gains control of an inverter, they can force it to switch at the wrong frequency or disconnect anti-islanding protections. In battery energy storage (BESS), a malicious command can disable cooling fans, causing dangerous thermal runaway, cell fires, or physical transformer explosions.
+          </p>
+        </div>
+
+        <div class="info-card card-stripe-amber">
+          <div class="card-title"> Grid Instability & Blackouts</div>
+          <p class="card-text">
+            Electric utility grids require an exact 50 Hz or 60 Hz frequency. If a coordinated cyber-attack suddenly trips 50 megawatts of solar inverters offline in a fraction of a second, the sudden power deficit can trigger cascade trips and regional blackouts across entire cities.
+          </p>
+        </div>
+
+        <div class="info-card card-stripe-cyan">
+          <div class="card-title"> Economic & Warranty Losses</div>
+          <p class="card-text">
+            Solar operators sign power purchase agreements (PPA) with strict delivery quotas. Unplanned outages caused by ransomware or corrupted inverter firmware lead to massive penalties, voided warranties, and lost energy revenue.
+          </p>
+        </div>
+      </div>
+
+      <div class="analogy-box">
+        
+        <div class="analogy-content">
+          <div class="analogy-title">Real-Life Analogy: The Smart Electric Lock vs The Old Padlock</div>
+          An old solar plant had a heavy steel mechanical padlock on the gate. A modern solar plant has an electric smart lock connected to a Wi-Fi keypad. If someone guesses the PIN code or hacks the Wi-Fi signal, they can open the gate from 5,000 miles away without ever touching the lock! <strong>Cybersecurity is the digital security guard standing right by that keypad.</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════ SECTION 2: BASIC CONCEPTS ════════════════ -->
+    <section id="section-basics" class="doc-section">
+      <div class="section-header">
+        <div class="section-num num-amber">02</div>
+        <div>
+          <h2 class="section-title">Basic Concepts: The ABCs for Solar Engineers</h2>
+          <p class="section-subtitle">Zero-jargon explanations of networking and industrial protocols</p>
+        </div>
+      </div>
+
+      <p class="card-text" style="margin-bottom: 1.5rem;">
+        You don't need a computer science degree to understand cybersecurity in a power plant. Think of a computer network just like an electrical distribution network: electrons flow through wires according to voltage; digital data flows through network cables according to addresses and rules.
+      </p>
+
+      <div class="grid-2">
+        <div class="info-card">
+          <div class="card-title"> What is an IP Address?</div>
+          <p class="card-text">
+            An <strong>IP Address</strong> is simply a unique identification number assigned to every device connected to a network (like <code>192.168.1.50</code>).
+          </p>
+          <div class="analogy-box" style="margin: 0.75rem 0 0 0;">
+            
+            <div class="analogy-content">
+              <strong>Analogy:</strong> Just like your home has a street postal address (e.g. <em>14 Solar Boulevard</em>), each inverter has an IP address so the central control computer knows exactly where to send messages.
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="card-title"> What is a Port?</div>
+          <p class="card-text">
+            A device has only one IP address, but it can run multiple services at the same time. A <strong>Port</strong> is a numbered entry doorway (from 1 to 65535) into that device.
+          </p>
+          <div class="analogy-box" style="margin: 0.75rem 0 0 0;">
+            
+            <div class="analogy-content">
+              <strong>Analogy:</strong> If the building is the IP address, Port 502 is the loading dock door for inverter power readings, Port 1883 is the mailroom door for sensor readings, and Port 22 is the technician back door.
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="card-title"> What is a Packet?</div>
+          <p class="card-text">
+            Computers do not send continuous streams of data like water in a hose. Instead, data is chopped into small chunks called <strong>Packets</strong>.
+          </p>
+          <div class="analogy-box" style="margin: 0.75rem 0 0 0;">
+            
+            <div class="analogy-content">
+              <strong>Analogy:</strong> A packet is a physical postal envelope. On the outside is written: <em>"From: SCADA Server (IP A) -> To: Inverter 1 (IP B, Port 502)"</em>. Inside is the message: <em>"Report your current DC voltage"</em>.
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="card-title"> What is SCADA?</div>
+          <p class="card-text">
+            <strong>SCADA</strong> stands for <em>Supervisory Control and Data Acquisition</em>. It is the master software operating system in the plant's control room.
+          </p>
+          <div class="analogy-box" style="margin: 0.75rem 0 0 0;">
+            
+            <div class="analogy-content">
+              <strong>Analogy:</strong> The SCADA system is like the pilot cockpit in an airplane. It displays all the dial meters, alarms, and buttons that control the entire aircraft in one place.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IT vs OT Comparison Table -->
+      <div style="margin-top: 2rem;">
+        <h3 style="margin-bottom: 0.75rem;">
+           IT (Information Technology) vs OT (Operational Technology)
+        </h3>
+        <p class="card-text" style="margin-bottom: 1rem;">
+          Understanding this single distinction is the #1 secret to speaking like a cybersecurity professional in industrial engineering:
+        </p>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Comparison Point</th>
+                <th>Traditional IT (Office & Bank Computers)</th>
+                <th>Industrial OT (Solar Plants & SCADA)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Primary Goal</strong></td>
+                <td><strong>Confidentiality (Privacy):</strong> Keep secret passwords and credit card data hidden.</td>
+                <td><strong>Availability & Safety:</strong> Keep high-voltage power generating and flowing safely 24/7.</td>
+              </tr>
+              <tr>
+                <td><strong>Tolerance for Delays</strong></td>
+                <td>Can tolerate seconds of buffering or a 2-second webpage delay.</td>
+                <td><strong>Zero tolerance (Milliseconds):</strong> If an over-current trip is delayed by 0.5s, equipment explodes.</td>
+              </tr>
+              <tr>
+                <td><strong>Consequence of Failure</strong></td>
+                <td>Data leak, leaked passwords, software reboot.</td>
+                <td><strong>Physical destruction:</strong> Fires, grid blackout, electrical shocks, worker injury.</td>
+              </tr>
+              <tr>
+                <td><strong>Operating Lifespan</strong></td>
+                <td>Laptops & phones replaced every 3–5 years.</td>
+                <td>Solar inverters, PLCs, and transformers run for 20–30 years!</td>
+              </tr>
+              <tr>
+                <td><strong>Standard Protocols</strong></td>
+                <td>HTTPS (encrypted web), SSH, TLS, REST APIs.</td>
+                <td><strong>Modbus/TCP, MQTT, DNP3</strong> (often created decades ago without built-in passwords!).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Modbus & MQTT Deep-Dive -->
+      <div class="grid-2" style="margin-top: 1.5rem;">
+        <div class="info-card card-stripe-cyan">
+          <div class="card-title"> Modbus/TCP (Port 502)</div>
+          <p class="card-text">
+            Invented in 1979 by Modicon for industrial controllers. It is the absolute universal language of solar inverters, grid meters, and protection relays.
+          </p>
+          <ul class="spec-list" style="margin-top: 0.75rem;">
+            <li class="spec-item"><span class="spec-label">Default Port:</span><span class="spec-val">502</span></li>
+            <li class="spec-item"><span class="spec-label">Encryption:</span><span class="spec-val is-bad">None (Plain text)</span></li>
+            <li class="spec-item"><span class="spec-label">Passwords:</span><span class="spec-val is-bad">None</span></li>
+            <li class="spec-item"><span class="spec-label">Solar Use:</span><span class="spec-val">Reading AC/DC power, setting reactive power (Q), tripping breakers</span></li>
+          </ul>
+          <p class="card-text" style="margin-top: 0.75rem;">
+            <em>The Big Risk:</em> Because Modbus has zero encryption or authentication, anyone who can send a packet to Port 502 can tell an inverter to shut down! That is why Solaro monitors Port 502 like a hawk.
+          </p>
+        </div>
+
+        <div class="info-card card-stripe-purple">
+          <div class="card-title"> MQTT (Port 1883)</div>
+          <p class="card-text">
+            A lightweight "Publish/Subscribe" messaging protocol designed for battery sensors, weather irradiance monitors, and IoT devices.
+          </p>
+          <ul class="spec-list" style="margin-top: 0.75rem;">
+            <li class="spec-item"><span class="spec-label">Default Port:</span><span class="spec-val">1883 (Plain) / 8883 (TLS)</span></li>
+            <li class="spec-item"><span class="spec-label">Architecture:</span><span class="spec-val">Broker & Topics (e.g. <code>solar/inverter1/temp</code>)</span></li>
+            <li class="spec-item"><span class="spec-label">Bandwidth:</span><span class="spec-val is-good">Extremely low byte overhead</span></li>
+            <li class="spec-item"><span class="spec-label">Solar Use:</span><span class="spec-val">Pyranometer sunlight data, ambient temperature, cell voltages</span></li>
+          </ul>
+          <p class="card-text" style="margin-top: 0.75rem;">
+            <em>The Big Risk:</em> Attackers can flood the MQTT Broker with fake temperature spikes (e.g. reporting 120°C when it is 25°C) to trick automated algorithms into emergency curtailment.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════ SECTION 3: MAIN THREATS ════════════════ -->
+    <section id="section-threats" class="doc-section">
+      <div class="section-header">
+        <div class="section-num num-red">03</div>
+        <div>
+          <h2 class="section-title">Main Cyber Threats Targeting Solar Plants</h2>
+          <p class="section-subtitle">The top 5 attack methods and their real-world analogies</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <!-- Threat 1 -->
+        <div class="info-card card-stripe-red">
+          <div class="card-title"> 1. Command Injection</div>
+          <p class="card-text">
+            An unauthorized attacker injects a malicious command into the plant network masquerading as the plant engineer.
+          </p>
+          <div class="analogy-box" style="margin: 0.75rem 0 0 0;">
+            <div class="analogy-content">
+              <strong>Analogy:</strong> A stranger walking into the power plant control room holding a fake microphone, imitating the supervisor's voice, and shouting: <em>"Emergency! Shut down Inverter 2 right now!"</em>
+            </div>
+          </div>
+          <p class="card-text impact">
+            <strong>Solar Impact:</strong> Sudden drop in megawatt output, trip of grid interconnect relays.
+          </p>
+        </div>
+
+        <!-- Threat 2 -->
+        <div class="info-card card-stripe-amber">
+          <div class="card-title"> 2. Port Scanning</div>
+          <p class="card-text">
+            An automated reconnaissance scan (like <code>nmap</code>) probes every IP and port in the plant to find what devices are listening.
+          </p>
+          <div class="analogy-box" style="margin: 0.75rem 0 0 0;">
+            <div class="analogy-content">
+              <strong>Analogy:</strong> A burglar walking down the street in the middle of the night, systematically jiggling every single doorknob and window handle on every house to see which one is unlocked.
+            </div>
+          </div>
+          <p class="card-text impact">
+            <strong>Solar Impact:</strong> Pre-attack reconnaissance before launching targeted exploits.
+          </p>
+        </div>
+
+        <!-- Threat 3 -->
+        <div class="info-card card-stripe-purple">
+          <div class="card-title"> 3. Brute Force Attack</div>
+          <p class="card-text">
+            A bot or attacker repeatedly attempts thousands of username/password combinations on the plant login API or SSH service.
+          </p>
+          <div class="analogy-box" style="margin: 0.75rem 0 0 0;">
+            <div class="analogy-content">
+              <strong>Analogy:</strong> An intruder standing in front of a safe with a giant ring of 10,000 keys, rapidly trying key after key every half second until the safe opens.
+            </div>
+          </div>
+          <p class="card-text impact">
+            <strong>Solar Impact:</strong> Full administrative takeover of the monitoring dashboard.
+          </p>
+        </div>
+
+        <!-- Threat 4 -->
+        <div class="info-card card-stripe-cyan">
+          <div class="card-title"> 4. Man-in-the-Middle (MitM)</div>
+          <p class="card-text">
+            The attacker intercepts packets traveling between the SCADA server and the inverter, secretly altering the data on the fly.
+          </p>
+          <div class="analogy-box" style="margin: 0.75rem 0 0 0;">
+            <div class="analogy-content">
+              <strong>Analogy:</strong> A corrupt mailman who opens your mail envelopes, changes the numbers on your bank invoice to zero, seals the envelope back up, and delivers it so you think nothing is wrong.
+            </div>
+          </div>
+          <p class="card-text impact">
+            <strong>Solar Impact:</strong> Inverter temperature reaches 90°C, but dashboard shows a fake 30°C.
+          </p>
+        </div>
+
+        <!-- Threat 5 -->
+        <div class="info-card card-stripe-emerald">
+          <div class="card-title"> 5. DNS Tunneling & C2 Beaconing</div>
+          <p class="card-text">
+            A compromised device sneaks stolen plant production data or receives commands disguised as innocent domain name lookups (e.g. <code>look-up-google.com</code>).
+          </p>
+          <div class="analogy-box" style="margin: 0.75rem 0 0 0;">
+            <div class="analogy-content">
+              <strong>Analogy:</strong> A prisoner writing secret escape plans in invisible ink inside the margins of an ordinary dictionary checked out from the prison library.
+            </div>
+          </div>
+          <p class="card-text impact">
+            <strong>Solar Impact:</strong> Covert espionage, data exfiltration, backdoors into the plant network.
+          </p>
+        </div>
+
+        <!-- Threat 6 -->
+        <div class="info-card card-stripe-red">
+          <div class="card-title"> 6. Unauthorized Parameter Tampering</div>
+          <p class="card-text">
+            Modifying critical electrical thresholds in inverters, such as disabling voltage ride-through (LVRT) or modifying MPPT curves.
+          </p>
+          <div class="analogy-box" style="margin: 0.75rem 0 0 0;">
+            <div class="analogy-content">
+              <strong>Analogy:</strong> Someone sneaking into your car and cutting the brake temperature sensor wire or secretly changing the speedometer to display half the real speed.
+            </div>
+          </div>
+          <p class="card-text impact">
+            <strong>Solar Impact:</strong> Catastrophic inverter failure under mild utility voltage dips.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════ SECTION 4: THE 4 MAIN JOBS ════════════════ -->
+    <section id="section-jobs" class="doc-section">
+      <div class="section-header">
+        <div class="section-num num-emerald">04</div>
+        <div>
+          <h2 class="section-title">The 4 Main Jobs of the SOC: Monitor → Detect → Alert → Respond</h2>
+          <p class="section-subtitle">How raw electrical network packets are converted into automated defense actions</p>
+        </div>
+      </div>
+
+      <p class="card-text" style="margin-bottom: 2rem;">
+        A <strong>SOC (Security Operations Center)</strong> acts as the digital immune system of the solar power plant. Just like your body senses a virus, sounds the alarm, and attacks it with white blood cells, the Solaro SOC operates in 4 continuous lifecycle stages:
+      </p>
+
+      <div class="workflow-row">
+        <!-- Stage 1 -->
+        <div class="wf-step-card card-stripe-cyan">
+          <div class="wf-step-num num-cyan">1</div>
+          <div class="wf-step-title"> 1. MONITOR</div>
+          <div class="wf-step-desc">
+            Passive 24/7 inspection of every raw packet flowing through the solar substation interface (e.g. <code>eth0</code> or <code>wlp4s0</code>).
+          </div>
+          <div class="wf-tag">
+            Suricata DPI Hook
+          </div>
+        </div>
+
+        <!-- Stage 2 -->
+        <div class="wf-step-card card-stripe-amber">
+          <div class="wf-step-num num-amber">2</div>
+          <div class="wf-step-title"> 2. DETECT</div>
+          <div class="wf-step-desc">
+            Evaluating traffic against industrial rule signatures (e.g., unauthorized Modbus Write or abnormal port scan velocity).
+          </div>
+          <div class="wf-tag">
+            Rule + Heuristic Match
+          </div>
+        </div>
+
+        <!-- Stage 3 -->
+        <div class="wf-step-card card-stripe-purple">
+          <div class="wf-step-num num-purple">3</div>
+          <div class="wf-step-title"> 3. ALERT</div>
+          <div class="wf-step-desc">
+            Classifying severity (Low, Medium, High, Critical), assigning confidence (up to 98%), and rendering incident cards on the dashboard.
+          </div>
+          <div class="wf-tag">
+            UI Banner & Queue
+          </div>
+        </div>
+
+        <!-- Stage 4 -->
+        <div class="wf-step-card card-stripe-emerald">
+          <div class="wf-step-num num-emerald">4</div>
+          <div class="wf-step-title"> 4. RESPOND</div>
+          <div class="wf-step-desc">
+            Executing automated SOAR actions: dropping attacker packets in Linux kernel firewall (<code>iptables</code>) within <strong>0.12 seconds</strong>.
+          </div>
+          <div class="wf-tag">
+            Kernel Drop at 0ms
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-box alert-cyan">
+        
+        <div>
+          <strong class="alert-title">Why Automated Response (SOAR) is Mandatory in Solar Plants:</strong>
+          Human operators take 5 to 15 minutes to notice an alarm, read an email, and log into a server. But in an electrical substation, a high-voltage command can damage an inverter switch or trigger a grid relay in less than 500 milliseconds! SolaTec's autonomous SOAR engine reacts in <strong>0.12 seconds</strong>, isolating the rogue computer before any damage can occur.
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════ SECTION 5: THE 4 SECURITY ENGINES ════════════════ -->
+    <section id="section-engines" class="doc-section">
+      <div class="section-header">
+        <div class="section-num num-purple">05</div>
+        <div>
+          <h2 class="section-title">The 4 Security Engines Under the Hood</h2>
+          <p class="section-subtitle">A multi-layered defense-in-depth architecture running locally on the plant server</p>
+        </div>
+      </div>
+
+      <p class="card-text" style="margin-bottom: 2rem;">
+        Instead of relying on a single piece of software, Solaro combines 4 battle-tested open-source engines into an integrated, offline shield:
+      </p>
+
+      <div class="grid-4">
+        <!-- Engine 1: Suricata -->
+        <div class="info-card card-stripe-cyan">
+          <div class="card-title"> 1. SURICATA NIDS</div>
+          <p class="card-text" style="margin-bottom: 0.75rem;">
+            <strong>Network Intrusion Detection System:</strong> Performs Deep Packet Inspection (DPI) on every network byte.
+          </p>
+          <ul class="spec-list">
+            <li class="spec-item"><span class="spec-label">Inspection Level:</span><span class="spec-val">Deep Packet (DPI)</span></li>
+            <li class="spec-item"><span class="spec-label">Custom Rules:</span><span class="spec-val">Modbus & MQTT</span></li>
+            <li class="spec-item"><span class="spec-label">Impact on OT:</span><span class="spec-val is-good">0% Lag (Passive Sniffer)</span></li>
+            <li class="spec-item"><span class="spec-label">Analogy:</span><span class="spec-val">Airport X-Ray Machine</span></li>
+          </ul>
+        </div>
+
+        <!-- Engine 2: Fail2Ban -->
+        <div class="info-card card-stripe-amber">
+          <div class="card-title"> 2. FAIL2BAN HOST</div>
+          <p class="card-text" style="margin-bottom: 0.75rem;">
+            <strong>Brute-Force Shield:</strong> Protects authentication endpoints by jailing abusive IP addresses.
+          </p>
+          <ul class="spec-list">
+            <li class="spec-item"><span class="spec-label">Active Jails:</span><span class="spec-val">solaro-api, sshd</span></li>
+            <li class="spec-item"><span class="spec-label">Threshold:</span><span class="spec-val">5 Failed Tries / 60s</span></li>
+            <li class="spec-item"><span class="spec-label">Ban Duration:</span><span class="spec-val">3600s (1 Hour)</span></li>
+            <li class="spec-item"><span class="spec-label">Analogy:</span><span class="spec-val">Nightclub Bouncer</span></li>
+          </ul>
+        </div>
+
+        <!-- Engine 3: Linux Kernel Firewall -->
+        <div class="info-card card-stripe-emerald">
+          <div class="card-title"> 3. KERNEL FIREWALL</div>
+          <p class="card-text" style="margin-bottom: 0.75rem;">
+            <strong>Netfilter (iptables):</strong> Drops malicious packets directly inside the Linux operating system kernel.
+          </p>
+          <ul class="spec-list">
+            <li class="spec-item"><span class="spec-label">Execution Level:</span><span class="spec-val">Kernel Space (C-code)</span></li>
+            <li class="spec-item"><span class="spec-label">Latency:</span><span class="spec-val is-good">0.000 ms</span></li>
+            <li class="spec-item"><span class="spec-label">Rule Action:</span><span class="spec-val is-bad">Instant DROP</span></li>
+            <li class="spec-item"><span class="spec-label">Analogy:</span><span class="spec-val">Armed Checkpoint Gate</span></li>
+          </ul>
+        </div>
+
+        <!-- Engine 4: Threat DB / IOCs -->
+        <div class="info-card card-stripe-purple">
+          <div class="card-title"> 4. THREAT DB (IOCs)</div>
+          <p class="card-text" style="margin-bottom: 0.75rem;">
+            <strong>Indicators of Compromise:</strong> Embedded offline dictionary of known rogue IPs and attack signatures.
+          </p>
+          <ul class="spec-list">
+            <li class="spec-item"><span class="spec-label">Connectivity:</span><span class="spec-val">100% Offline / Local</span></li>
+            <li class="spec-item"><span class="spec-label">Lookup Speed:</span><span class="spec-val is-good">&lt; 1 millisecond</span></li>
+            <li class="spec-item"><span class="spec-label">Privacy:</span><span class="spec-val">Zero cloud telemetry</span></li>
+            <li class="spec-item"><span class="spec-label">Analogy:</span><span class="spec-val">Wanted Criminals Poster</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="analogy-box" style="margin-top: 1.75rem;">
+        
+        <div class="analogy-content">
+          <div class="analogy-title">Why "100% Local-First / Offline" is a Game Changer for Solar Plant Operators</div>
+          Many cloud-based cybersecurity tools (like CrowdStrike or Datadog) require an active, uninterrupted internet connection to upload gigabytes of logs to US-based cloud servers. But solar power plants are often built in remote deserts, rural valleys, or islands with fragile 4G cellular links or satellite connections. If the internet cable is cut, <strong>Solaro continues to monitor, detect, and block cyber-attacks locally at full speed with zero internet needed!</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════ SECTION 6: HOW RISK IS CALCULATED ════════════════ -->
+    <section id="section-risk" class="doc-section">
+      <div class="section-header">
+        <div class="section-num num-blue">06</div>
+        <div>
+          <h2 class="section-title">How Risk is Calculated: Explainable Deterministic Math</h2>
+          <p class="section-subtitle">No guessing, no black-box mysteries: understand the exact mathematical scoring</p>
+        </div>
+      </div>
+
+      <p class="card-text" style="margin-bottom: 1.5rem;">
+        In traditional software, security risk is often an arbitrary "Low / Medium / High" guess made by a programmer. In the SolaTec platform, we believe that critical infrastructure requires <strong>transparent, explainable math</strong> that can be defended in front of electrical engineering professors and utility auditors.
+      </p>
+
+      <div class="alert-box alert-amber">
+        
+        <div>
+          <strong class="alert-title">The Master Risk Score Formula:</strong>
+          <code>Risk Score = clamp(10 + Penalties, 0, 100)</code>
+          <p style="margin-top: 0.4rem;">
+            Every plant starts with a healthy baseline score of <strong>10</strong>. As the cybersecurity agent discovers open doors, unauthorized connections, or active attacks, penalties are added up to a maximum cap of <strong>100</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Risk Parameter / Event</th>
+              <th>Formula Contribution</th>
+              <th>Real-Life Engineering Explanation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Healthy Base Score</strong></td>
+              <td><code>+ 10</code></td>
+              <td>Baseline operational noise; standard listening sockets.</td>
+            </tr>
+            <tr>
+              <td><strong>High-Watch Unencrypted Port</strong></td>
+              <td><code>+ 12 each</code></td>
+              <td>Dangerous legacy ports found open (like Telnet port 23 or FTP port 21).</td>
+            </tr>
+            <tr>
+              <td><strong>External Internet Listener</strong></td>
+              <td><code>+ 4 each</code></td>
+              <td>A service bound to <code>0.0.0.0</code> instead of a closed private subnet.</td>
+            </tr>
+            <tr>
+              <td><strong>Exposed Critical OT Port (502 / 1883)</strong></td>
+              <td><code>+ 18 each</code></td>
+              <td>Modbus or MQTT exposed outside the protected VLAN. <em>Huge risk!</em></td>
+            </tr>
+            <tr>
+              <td><strong>Asset Criticality Weight</strong></td>
+              <td><code>+ 4 to + 24</code></td>
+              <td>Inverter A1 is <strong>Critical (+24)</strong>; weather station is <strong>Medium (+9)</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>Unauthorized OT Connection</strong></td>
+              <td><code>+ 22 each</code></td>
+              <td>An unknown laptop in the substation sending Modbus packets to an inverter.</td>
+            </tr>
+            <tr>
+              <td><strong>Physical Plant Impact Flag</strong></td>
+              <td><code>+ 18</code></td>
+              <td><strong>Physical correlation:</strong> Solar generation dropped or inverter stopped while an alert fired!</td>
+            </tr>
+            <tr>
+              <td><strong>Active High-Severity Incident</strong></td>
+              <td><code>+ 15 each</code></td>
+              <td>An unacknowledged critical alert currently in the incident triage queue.</td>
+            </tr>
+            <tr>
+              <td><strong>Active Medium-Severity Incident</strong></td>
+              <td><code>+ 5 each</code></td>
+              <td>A warning event (e.g. repeated login mistake or abnormal scan rate).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-4" style="margin-top: 1.5rem;">
+        <div class="info-card band band-low">
+          <div class="band-range">0 – 29</div>
+          <div class="band-name">LOW RISK</div>
+          <div class="band-desc">Normal solar generation; all parameters secure.</div>
+        </div>
+
+        <div class="info-card band band-guarded">
+          <div class="band-range">30 – 59</div>
+          <div class="band-name">ELEVATED / GUARDED</div>
+          <div class="band-desc">Minor baseline drift; routine maintenance port detected.</div>
+        </div>
+
+        <div class="info-card band band-high">
+          <div class="band-range">60 – 79</div>
+          <div class="band-name">HIGH RISK</div>
+          <div class="band-desc">Multiple suspicious connection attempts; requires operator triage.</div>
+        </div>
+
+        <div class="info-card band band-critical">
+          <div class="band-range">80 – 100</div>
+          <div class="band-name">CRITICAL DANGER</div>
+          <div class="band-desc">Active cyber-attack with potential physical equipment impact!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════ SECTION 7: MITRE ATT&CK ════════════════ -->
+    <section id="section-mitre" class="doc-section">
+      <div class="section-header">
+        <div class="section-num num-purple">07</div>
+        <div>
+          <h2 class="section-title">MITRE ATT&CK® for ICS (Industrial Control Systems)</h2>
+          <p class="section-subtitle">How Solaro maps attacks to the world's most respected cybersecurity standard</p>
+        </div>
+      </div>
+
+      <div class="analogy-box">
+        
+        <div class="analogy-content">
+          <div class="analogy-title">What is the MITRE ATT&CK Framework? (The Medical Encyclopedia of Cyber-Attacks)</div>
+          Just like doctors use the <em>World Health Organization ICD-11</em> catalog to label illnesses (e.g., Code J09 for Flu), cybersecurity experts use the <strong>MITRE ATT&CK</strong> catalog to label attacker techniques with a standardized ID (like <code>T0855</code>). Solaro tags every incident with its exact MITRE code so any security engineer in the world instantly understands the threat.
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Technique ID</th>
+              <th>ICS Tactic</th>
+              <th>Attack Technique Name</th>
+              <th>How Solaro Detects It</th>
+              <th>Automated SOAR Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>T0855</code></td>
+              <td>Inhibit Response Function</td>
+              <td><strong>Unauthorized Command Message</strong></td>
+              <td>Rogue Modbus Function Code <code>0x06</code> write to inverter register from unwhitelisted IP.</td>
+              <td><span class="btn-pill btn-pill-red"> Drop IP in Firewall</span></td>
+            </tr>
+            <tr>
+              <td><code>T0843</code></td>
+              <td>Discovery</td>
+              <td><strong>Network Service Scanning</strong></td>
+              <td>SYN packet burst probing solar ports 502, 1883, and 8000.</td>
+              <td><span class="btn-pill btn-pill-amber"> Rate-Limit & Alert</span></td>
+            </tr>
+            <tr>
+              <td><code>T0812</code></td>
+              <td>Collection / Credential Access</td>
+              <td><strong>Default Credentials & Brute Force</strong></td>
+              <td>More than 5 failed HTTP 401 logins on <code>/api/auth/token</code> within 60 seconds.</td>
+              <td><span class="btn-pill btn-pill-red"> 1-Hour Jail Ban</span></td>
+            </tr>
+            <tr>
+              <td><code>T0836</code></td>
+              <td>Impact</td>
+              <td><strong>Modify Parameter (Trip Inverter)</strong></td>
+              <td>Modbus attempt to trip generator circuit breakers or reduce power setpoint to 0 kW.</td>
+              <td><span class="btn-pill btn-pill-red"> Emergency Isolation</span></td>
+            </tr>
+            <tr>
+              <td><code>T0885</code></td>
+              <td>Command & Control</td>
+              <td><strong>Commonly Used Port (DNS Tunneling)</strong></td>
+              <td>High frequency of anomalous base64-encoded DNS lookups to unknown domains.</td>
+              <td><span class="btn-pill btn-pill-purple"> Quarantine Gateway</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ════════════════ SECTION 8: THE 4 TOP KPIS ════════════════ -->
+    <section id="section-kpis" class="doc-section">
+      <div class="section-header">
+        <div class="section-num num-amber">08</div>
+        <div>
+          <h2 class="section-title">The 4 Main KPIs at the Top of the Dashboard</h2>
+          <p class="section-subtitle">The first four metrics an operator checks when opening the SOC workstation</p>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <!-- KPI 1 -->
+        <div class="info-card card-stripe-emerald">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span class="kpi-label">
+               Security Posture
+            </span>
+            <span class="btn-pill btn-pill-emerald">OPTIMAL</span>
+          </div>
+          <div class="kpi-value">SECURE</div>
+          <p class="kpi-note">
+            Real-time health indicator. Switches to <code>WARNING</code> or <code>CRITICAL</code> if active threats exist.
+          </p>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="info-card card-stripe-amber">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span class="kpi-label">
+               Active Queue
+            </span>
+            <span class="btn-pill btn-pill-amber">TRIAGE</span>
+          </div>
+          <div class="kpi-value">0 Alerts</div>
+          <p class="kpi-note">
+            Number of unresolved incidents currently awaiting review by the solar plant engineer.
+          </p>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="info-card card-stripe-cyan">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span class="kpi-label">
+               Blocked Hosts
+            </span>
+            <span class="btn-pill btn-pill-cyan">ACTIVE</span>
+          </div>
+          <div class="kpi-value">2 Hosts</div>
+          <p class="kpi-note">
+            Rogue IP addresses currently quarantined and dropped by the Linux kernel firewall.
+          </p>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="info-card card-stripe-purple">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span class="kpi-label">
+               Response (MTTR)
+            </span>
+            <span class="btn-pill btn-pill-purple">SLA MET</span>
+          </div>
+          <div class="kpi-value">0.12s</div>
+          <p class="kpi-note">
+            Mean Time To Respond: how fast the automated SOAR engine isolates an attacker.
+          </p>
+        </div>
+      </div>
+
+      <!-- Emergency Isolation Banner Mockup -->
+      <div class="alert-box alert-red" style="margin-top: 1.5rem;">
+        
+        <div style="width: 100%;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 0.4rem;">
+            <strong>
+              <span class="pulse-dot pulse-red" style="margin-right: 0.5rem;"></span> Emergency Isolation Banner (Live on Dashboard)
+            </strong>
+            <span class="btn-pill btn-pill-red">2 THREATS ISOLATED</span>
+          </div>
+          <p style="margin-bottom: 0.6rem;">
+            When an attacker is blocked, a glowing red banner appears at the very top of the dashboard. It lists the blocked IP addresses (e.g. <code>192.168.1.199</code>) and gives the operator a one-click <strong>"UNBLOCK IP"</strong> button in case it was a false alarm during scheduled maintenance.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════ SECTION 9: THE 5 DASHBOARD TABS ════════════════ -->
+    <section id="section-tabs" class="doc-section">
+      <div class="section-header">
+        <div class="section-num num-cyan">09</div>
+        <div>
+          <h2 class="section-title">The 5 Dedicated Dashboard Tabs Explained in Detail</h2>
+          <p class="section-subtitle">Walkthrough of every button, chart, table, and setting in the Solaro React UI</p>
+        </div>
+      </div>
+
+      <!-- Tab Navigator Showcase -->
+      <div class="tab-navigator-demo">
+        <div class="tab-item-demo active"> Tab 1: Overview & Analytics</div>
+        <div class="tab-item-demo"> Tab 2: Incidents & Alerts</div>
+        <div class="tab-item-demo"> Tab 3: Assets & Network</div>
+        <div class="tab-item-demo"> Tab 4: Policies & Rules</div>
+        <div class="tab-item-demo"> Tab 5: Telemetry & Logs</div>
+      </div>
+
+      <!-- ─── TAB 1: OVERVIEW & ANALYTICS ─── -->
+      <div class="mockup-container">
+        <div class="mockup-header-bar">
+          <div>
+            <h3>
+               Tab 1: Overview & Analytics
+            </h3>
+            <p>Executive high-level summary of plant cybersecurity health</p>
+          </div>
+          <span class="mockup-tab-pill">TAB_ID: 'overview'</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="info-card">
+            <div class="card-title"> 24-Hour Alert Volume Trend (Area Chart)</div>
+            <p class="card-text">
+              Displays the chronological timeline of security events over the last 24 hours, categorized into three colored layers:
+            </p>
+            <ul class="spec-list" style="margin-top: 0.75rem;">
+              <li class="spec-item"><span class="spec-label" style="color: #f97316;">● Orange Layer:</span><span class="spec-val">Firewall dropped connection attempts</span></li>
+              <li class="spec-item"><span class="spec-label" style="color: #06b6d4;">● Cyan Layer:</span><span class="spec-val">Suricata deep packet inspection alerts</span></li>
+              <li class="spec-item"><span class="spec-label" style="color: #a855f7;">● Purple Layer:</span><span class="spec-val">Host failed logins & SSH access attempts</span></li>
+            </ul>
+          </div>
+
+          <div class="info-card">
+            <div class="card-title"> Threat Distribution (Donut Chart)</div>
+            <p class="card-text">
+              Visualizes the proportion of different attack categories observed in the plant (e.g. 50% Port Scans, 30% Modbus Injection, 20% Brute Force). If no attacks have taken place, it proudly displays the green badge: <code>NO ACTIVE THREATS RECORDED</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 1.5rem;">
+          <div class="info-card">
+            <div class="mini-title">
+               Firewall Health Status
+            </div>
+            <div class="bar">
+              <div class="bar-fill"></div>
+            </div>
+            <span class="bar-note">100% Policy Enforced</span>
+          </div>
+
+          <div class="info-card">
+            <div class="mini-title">
+               OT Protocol Compliance
+            </div>
+            <div class="bar">
+              <div class="bar-fill"></div>
+            </div>
+            <span class="bar-note">Ports 502 & 1883 Bound</span>
+          </div>
+
+          <div class="info-card">
+            <div class="mini-title">
+               SLA Response Compliance
+            </div>
+            <div class="bar">
+              <div class="bar-fill"></div>
+            </div>
+            <span class="bar-note">Automated Containment</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span style="font-weight: 700;">
+               Live Threat Stream (Last 5 Real-Time Events)
+            </span>
+            <span>Suricata Engine Hook</span>
+          </div>
+          <p>
+            Streams raw incoming events directly from the kernel and Suricata socket, with an instant red <strong>"BLOCK IP"</strong> button next to any external suspect.
+          </p>
+        </div>
+      </div>
+
+      <!-- ─── TAB 2: INCIDENTS & ALERTS QUEUE ─── -->
+      <div class="mockup-container">
+        <div class="mockup-header-bar">
+          <div>
+            <h3>
+               Tab 2: Incidents & Alerts Queue
+            </h3>
+            <p>The primary operational workspace for the SOC analyst and plant operator</p>
+          </div>
+          <span class="mockup-tab-pill">TAB_ID: 'incidents'</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="info-card">
+            <div class="card-title"> Search & Multi-Filter Engine</div>
+            <p class="card-text">
+              Allows the operator to immediately isolate the needle in the haystack:
+            </p>
+            <ul class="spec-list" style="margin-top: 0.5rem;">
+              <li class="spec-item"><span class="spec-label">Text Search:</span><span class="spec-val">By incident ID, attacker IP, or alert title</span></li>
+              <li class="spec-item"><span class="spec-label">Severity Filter:</span><span class="spec-val">All, High (Red), Medium (Orange), Low (Cyan)</span></li>
+              <li class="spec-item"><span class="spec-label">Status Filter:</span><span class="spec-val">Open, Investigating, Resolved, Suppressed</span></li>
+              <li class="spec-item"><span class="spec-label">Target Asset:</span><span class="spec-val">Filter specifically for Inverter-01 or Gateway</span></li>
+            </ul>
+          </div>
+
+          <div class="info-card">
+            <div class="card-title"> Incident Deep-Dive Drawer</div>
+            <p class="card-text">
+              Clicking on any incident opens a slide-out panel containing complete technical forensics:
+            </p>
+            <ul class="spec-list" style="margin-top: 0.5rem;">
+              <li class="spec-item"><span class="spec-label">Incident ID:</span><span class="spec-val">SEC-2026-MODBUS-09</span></li>
+              <li class="spec-item"><span class="spec-label">Confidence:</span><span class="spec-val is-good">98% ML Verified</span></li>
+              <li class="spec-item"><span class="spec-label">MITRE Code:</span><span class="spec-val">[T0855] Unauthorized Command</span></li>
+              <li class="spec-item"><span class="spec-label">Forensic Proof:</span><span class="spec-val">Function Code 0x06 to Register 40001</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Lifecycle Action Buttons -->
+        <div class="panel">
+          <div style="font-weight: 700; margin-bottom: 0.75rem;">
+             The 5 Incident Lifecycle Action Buttons:
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+            <span class="btn-pill btn-pill-neutral">1. ACKNOWLEDGE (Mark as Seen)</span>
+            <span class="btn-pill btn-pill-amber">2. INVESTIGATE (Under Review)</span>
+            <span class="btn-pill btn-pill-emerald">3. RESOLVE (Fixed & Closed)</span>
+            <span class="btn-pill btn-pill-purple">4. SUPPRESS (False Alarm)</span>
+            <span class="btn-pill btn-pill-red"> BLOCK IP (Firewall Drop)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── TAB 3: ASSETS & NETWORK INVENTORY ─── -->
+      <div class="mockup-container">
+        <div class="mockup-header-bar">
+          <div>
+            <h3>
+               Tab 3: Assets & Network Inventory
+            </h3>
+            <p>Real-time catalog of all physical solar equipment, open ports, and DNS queries</p>
+          </div>
+          <span class="mockup-tab-pill">TAB_ID: 'assets'</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Solar Plant Asset</th>
+                <th>Device Role / Type</th>
+                <th>Internal IP</th>
+                <th>Allowed Industrial Ports</th>
+                <th>Criticality Level</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Solar Inverter A1</strong></td>
+                <td>PV String Inverter</td>
+                <td><code>192.168.1.50</code></td>
+                <td><code>502 (Modbus/TCP)</code></td>
+                <td><span class="btn-pill btn-pill-red">CRITICAL</span></td>
+              </tr>
+              <tr>
+                <td><strong>Battery Storage BMS</strong></td>
+                <td>Lithium-Ion BESS Rack</td>
+                <td><code>192.168.1.60</code></td>
+                <td><code>502, 1883 (MQTT)</code></td>
+                <td><span class="btn-pill btn-pill-red">CRITICAL</span></td>
+              </tr>
+              <tr>
+                <td><strong>Substation Weather Station</strong></td>
+                <td>Irradiance Pyranometer</td>
+                <td><code>192.168.1.75</code></td>
+                <td><code>1883 (MQTT)</code></td>
+                <td><span class="btn-pill btn-pill-amber">MEDIUM</span></td>
+              </tr>
+              <tr>
+                <td><strong>Edge SCADA Gateway</strong></td>
+                <td>Industrial Linux IPC</td>
+                <td><code>192.168.1.10</code></td>
+                <td><code>8000 (API), 22 (SSH)</code></td>
+                <td><span class="btn-pill btn-pill-purple">HIGH</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2" style="margin-top: 1.5rem;">
+          <div class="info-card">
+            <div class="card-title"> Port Delta Tracker (Attack Surface)</div>
+            <p class="card-text">
+              Continuously runs audits against local listening ports. If a malware or rogue technician suddenly opens a new port (e.g. Port 4444 or 23), the <strong>Port Delta</strong> alerts the operator instantly: <em>"1 New Unapproved Port Opened on Inverter Gateway!"</em>
+            </p>
+          </div>
+
+          <div class="info-card">
+            <div class="card-title"> DNS Query Visibility</div>
+            <p class="card-text">
+              Logs all domain name inquiries made by substation devices. Solar inverters have no reason to browse social media or unknown Russian/Chinese servers. Any suspicious external domain query triggers an immediate command-and-control (C2) alert.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── TAB 4: POLICIES & RULES ─── -->
+      <div class="mockup-container">
+        <div class="mockup-header-bar">
+          <div>
+            <h3>
+               Tab 4: Policies & Rules
+            </h3>
+            <p>Administrative controls: add trusted devices, suppress false alarms, and manage blacklists</p>
+          </div>
+          <span class="mockup-tab-pill">TAB_ID: 'policy'</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="info-card card-stripe-cyan">
+            <div class="card-title"> 1. Asset Whitelist Form</div>
+            <p class="card-text">
+              When the solar plant installs a new inverter, the technician enters its IP address, device name, and allowed ports here. Once registered, Solaro treats it as an authorized family member.
+            </p>
+          </div>
+
+          <div class="info-card card-stripe-amber">
+            <div class="card-title"> 2. Suppression Rules Form</div>
+            <p class="card-text">
+              Scheduled maintenance? If a certified inverter engineer is running an authorized diagnostic firmware update on Tuesday at 10 AM, create a temporary suppression rule so the system doesn't sound false alarms.
+            </p>
+          </div>
+
+          <div class="info-card card-stripe-red">
+            <div class="card-title"> 3. Threat Watchlist (IOC Form)</div>
+            <p class="card-text">
+              Received a security bulletin from the national cyber agency warning about a malicious IP address attacking solar utilities? Enter the IP here to permanently drop all packets from that source.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── TAB 5: TELEMETRY & LOGS ─── -->
+      <div class="mockup-container">
+        <div class="mockup-header-bar">
+          <div>
+            <h3>
+               Tab 5: Telemetry & Logs
+            </h3>
+            <p>Auditing data pipelines, event processing speed (EPS), and data integrity</p>
+          </div>
+          <span class="mockup-tab-pill">TAB_ID: 'telemetry'</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="info-card">
+            <div class="card-title"> Log Sources & Events Per Second (EPS)</div>
+            <p class="card-text" style="margin-bottom: 0.75rem;">
+              Monitors the continuous health of the raw log data pipelines feeding into the agent:
+            </p>
+            <ul class="spec-list">
+              <li class="spec-item"><span class="spec-label">Suricata EVE JSON Pipeline:</span><span class="spec-val is-good">ONLINE · 45 EPS</span></li>
+              <li class="spec-item"><span class="spec-label">Fail2Ban Auth Log Stream:</span><span class="spec-val is-good">ONLINE · 8 EPS</span></li>
+              <li class="spec-item"><span class="spec-label">Solaro FastAPI Gateway:</span><span class="spec-val is-good">ONLINE · 120 EPS</span></li>
+              <li class="spec-item"><span class="spec-label">Linux Netfilter Kernel Drops:</span><span class="spec-val is-good">ONLINE · 30 EPS</span></li>
+            </ul>
+          </div>
+
+          <div class="info-card">
+            <div class="card-title"> Data Fidelity & Quality Score</div>
+            <p class="card-text">
+              Ensures that cybersecurity logs are strictly intact, with zero corrupted packets, no dropped timestamps, and zero packet loss.
+            </p>
+            <div style="display: flex; gap: 1rem; margin-top: 1.25rem;">
+              <div class="stat-box">
+                <span class="stat-label">Quality Score</span>
+                <span class="stat-value">99.8%</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Integrity Level</span>
+                <span class="stat-value">NOMINAL</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════ SECTION 10: REAL ATTACK SCENARIOS ════════════════ -->
+    <section id="section-scenarios" class="doc-section">
+      <div class="section-header">
+        <div class="section-num num-red">10</div>
+        <div>
+          <h2 class="section-title">Real-World Attack Scenarios and System Response</h2>
+          <p class="section-subtitle">Walkthrough of 3 actual attack simulations and how Solaro neutralizes them</p>
+        </div>
+      </div>
+
+      <!-- Scenario 1 -->
+      <div class="info-card card-stripe-red" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <h3>
+             Scenario 1: Malicious Modbus Voltage Alteration (T0855)
+          </h3>
+          <span class="btn-pill btn-pill-red">CRITICAL THREAT</span>
+        </div>
+        <p class="card-text" style="margin-bottom: 0.75rem;">
+          <strong>The Attack:</strong> An unauthorized laptop plugged into the substation switch sends a Modbus TCP packet containing Function Code <code>0x06</code> (Write Single Register) targeted at Inverter 1 (<code>192.168.1.50:502</code>) attempting to set the maximum voltage limit to 0V, causing the inverter to trip offline.
+        </p>
+        <div class="code-snippet">
+[ATTACK PACKET] 192.168.1.199:48120 -> 192.168.1.50:502 [MODBUS FC=0x06 Reg=40001 Val=0x0000]
+        </div>
+        <p class="card-text" style="font-weight: 500;">
+          <strong> Solaro Automated Defense:</strong>
+          1. Suricata's custom Modbus DPI rule catches the unwhitelisted write attempt.<br>
+          2. The AI agent generates a <strong>High Severity Incident (SEC-2026-MODBUS-09)</strong> with 98% confidence.<br>
+          3. The SOAR response executes <code>iptables -I INPUT -s 192.168.1.199 -j DROP</code> within <strong>0.09 seconds</strong>.<br>
+          4. The packet is dropped by the Linux kernel; the inverter never receives the bad command, and power generation continues uninterrupted!
+        </p>
+      </div>
+
+      <!-- Scenario 2 -->
+      <div class="info-card card-stripe-amber" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <h3>
+             Scenario 2: Brute-Force Password Spraying on Dashboard API (T0812)
+          </h3>
+          <span class="btn-pill btn-pill-amber">HIGH THREAT</span>
+        </div>
+        <p class="card-text" style="margin-bottom: 0.75rem;">
+          <strong>The Attack:</strong> An automated script sends 20 password guesses per second to the Solaro login endpoint <code>/api/auth/token</code> attempting passwords like <em>"admin123"</em>, <em>"solar2026"</em>, etc.
+        </p>
+        <p class="card-text" style="font-weight: 500;">
+          <strong> Solaro Automated Defense:</strong>
+          1. Fail2Ban monitors the authentication logs and counts 5 consecutive <code>401 Unauthorized</code> errors from the attacker's IP.<br>
+          2. Fail2Ban immediately moves the attacker into the <code>solaro-api</code> jail.<br>
+          3. An iptables firewall ban is applied for 3600 seconds (1 hour).<br>
+          4. The Emergency Isolation Banner on the dashboard turns red, indicating <em>"Host Quarantined: Brute-force detected"</em>.
+        </p>
+      </div>
+
+      <!-- Scenario 3 -->
+      <div class="info-card card-stripe-purple">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <h3>
+             Scenario 3: Secret Data Exfiltration via DNS Tunneling (T0885)
+          </h3>
+          <span class="btn-pill btn-pill-purple">MEDIUM THREAT</span>
+        </div>
+        <p class="card-text" style="margin-bottom: 0.75rem;">
+          <strong>The Attack:</strong> An infected diagnostic laptop tries to sneak daily generation revenue and battery health numbers out of the plant by encoding strings into DNS lookups (e.g. <code>b3JnLXBvd2VyLTUwMGt3.attacker-site.com</code>).
+        </p>
+        <p class="card-text" style="font-weight: 500;">
+          <strong> Solaro Automated Defense:</strong>
+          1. Solaro's <strong>DNS Visibility Module</strong> checks query entropy and flags non-whitelisted external domain queries.<br>
+          2. The system flags suspicious beaconing and alerts the operator.<br>
+          3. The diagnostic port is quarantined until certified clean by the technician.
+        </p>
+      </div>
+    </section>
+
+    <!-- ════════════════ SECTION 11: OPERATOR SOP ════════════════ -->
+    <section id="section-sop" class="doc-section">
+      <div class="section-header">
+        <div class="section-num num-cyan">11</div>
+        <div>
+          <h2 class="section-title">Standard Operating Procedure (SOP) for the Solar Operator</h2>
+          <p class="section-subtitle">What should an electrical engineer actually do when an alarm sounds?</p>
+        </div>
+      </div>
+
+      <p class="card-text" style="margin-bottom: 2rem;">
+        If you are on duty in the solar plant control room and an alarm flashes, follow this simple 4-step checklist:
+      </p>
+
+      <div class="grid-2">
+        <div class="info-card card-stripe-cyan">
+          <div class="card-title"> Step 1: Triage (Understand the Alarm)</div>
+          <ol>
+            <li>Click on <strong>Tab 2 (Incidents & Alerts)</strong>.</li>
+            <li>Select the incident at the top with the highest severity (Red / Orange).</li>
+            <li>Look at the <strong>Source IP</strong> and <strong>Target Asset</strong>.</li>
+            <li>Click the <span class="btn-pill btn-pill-neutral">ACKNOWLEDGE</span> button so colleagues know you have seen it.</li>
+          </ol>
+        </div>
+
+        <div class="info-card card-stripe-amber">
+          <div class="card-title"> Step 2: Verify & Contain (Check Hardware)</div>
+          <ol>
+            <li>Check if the attacker IP was automatically quarantined under <strong>Blocked Hosts</strong>.</li>
+            <li>If not automatically blocked, click the red <span class="btn-pill btn-pill-red">BLOCK IP</span> button immediately.</li>
+            <li>Switch to the <strong>Inverters</strong> dashboard page: confirm AC power generation and grid frequency remain normal.</li>
+          </ol>
+        </div>
+
+        <div class="info-card card-stripe-purple">
+          <div class="card-title"> Step 3: Classify (Real Attack vs Maintenance)</div>
+          <ol>
+            <li>Call the substation field technician: <em>"Are you currently testing Inverter 1?"</em></li>
+            <li><strong>If YES (Authorized Maintenance):</strong> Click <span class="btn-pill btn-pill-purple">SUPPRESS</span> and add a rule in Tab 4.</li>
+            <li><strong>If NO (Real Intruder):</strong> Keep the IP blocked, notify plant management, and physically inspect the substation port.</li>
+          </ol>
+        </div>
+
+        <div class="info-card card-stripe-emerald">
+          <div class="card-title"> Step 4: Resolve (Close the Incident)</div>
+          <ol>
+            <li>Once the rogue device is unplugged or the test is complete, click <span class="btn-pill btn-pill-emerald">RESOLVE</span>.</li>
+            <li>The incident is archived into the historical compliance audit log.</li>
+            <li>Click <strong>REFRESH</strong> to verify the top KPI returns to <code>OPTIMAL / SECURE</code>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════ SECTION 12: PRESENTATION CHEAT SHEET ════════════════ -->
+    <section id="section-presentation" class="doc-section">
+      <div class="section-header">
+        <div class="section-num num-emerald">12</div>
+        <div>
+          <h2 class="section-title">Presentation Ready: Summary Sentence & Q&A Cheat Sheet</h2>
+          <p class="section-subtitle">Impress your professor or jury: ready-to-speak answers for defense presentations</p>
+        </div>
+      </div>
+
+      <!-- The Golden Summary Sentence -->
+      <div class="alert-box alert-emerald">
+        
+        <div>
+          <span class="callout-label">
+            The Single Golden Sentence to Memorize for Your Presentation:
+          </span>
+          <p class="callout-quote">
+            "SolaTec's Cybersecurity & SOC module is an autonomous, 100% offline industrial defense shield that inspects solar Modbus and MQTT network traffic in real time, deterministically calculates risk, and isolates rogue attackers at the Linux kernel level in under 0.12 seconds without causing a single millisecond of delay to solar power generation."
+          </p>
+        </div>
+      </div>
+
+      <!-- Fast Q&A Cards -->
+      <h3 style="margin: 2rem 0 1rem 0;">
+         Top 6 Defense Questions & Ready-to-Speak Answers
+      </h3>
+
+      <div class="grid-2">
+        <div class="info-card">
+          <div class="card-title"> Q1: Why not just install a standard antivirus like Kaspersky or Norton?</div>
+          <p class="card-text">
+            <strong>Ready Answer:</strong> Standard antivirus software runs on office Windows laptops and looks for desktop malware files (like <code>.exe</code> files). A solar plant's inverters and PLCs do not run Windows; they run industrial firmware and talk specialized protocols like Modbus and MQTT. Standard antivirus cannot inspect Modbus packets or protect solar registers—you need a dedicated industrial NIDS like Suricata.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div class="card-title"> Q2: Does packet inspection slow down the inverter's real-time control?</div>
+          <p class="card-text">
+            <strong>Ready Answer:</strong> No. Suricata operates in <strong>passive sniffing mode</strong> using a network mirror/TAP. The electrical control packets reach the inverter at the speed of light through copper wire; the cybersecurity engine receives a parallel copy of the packet for analysis. It introduces exactly <strong>0.00 ms</strong> of latency to grid control.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div class="card-title"> Q3: What happens if the solar plant loses its internet connection?</div>
+          <p class="card-text">
+            <strong>Ready Answer:</strong> The cybersecurity shield continues running at 100% capability. All 4 engines (Suricata DPI, Fail2ban, iptables firewall, and the Threat Database) run entirely local-first inside the plant's Linux server. It does not depend on cloud APIs or external servers.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div class="card-title"> Q4: How do you prevent false alarms when technicians do maintenance?</div>
+          <p class="card-text">
+            <strong>Ready Answer:</strong> In <strong>Tab 4 (Policies & Rules)</strong>, the operator can configure temporary <em>Suppression Rules</em> and whitelist the technician's IP address. This allows legitimate diagnostics without triggering firewall drop bans.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div class="card-title"> Q5: Why is the risk score deterministic instead of a black-box AI?</div>
+          <p class="card-text">
+            <strong>Ready Answer:</strong> In critical energy infrastructure, electrical grid operators and insurance regulators demand explainability. Our formula (<code>clamp(10 + Penalties, 0, 100)</code>) mathematically explains every single point added, linking directly to exposed ports, asset criticality, and physical electrical impacts.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div class="card-title"> Q6: How does the dashboard communicate with the backend?</div>
+          <p class="card-text">
+            <strong>Ready Answer:</strong> The React frontend communicates over high-speed REST and WebSocket APIs running on FastAPI (port 3002). Telemetry updates in real time, and clicking "Block IP" or "Resolve" triggers instant kernel firewall calls via the local agent daemon.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════ FOOTER ════════════════ -->
+    <footer>
+      <p style="font-weight: 700;">SolaTec / Solaro Energy Management & Cybersecurity Platform</p>
+      <p>Operational Technology (OT) & ICS Defense Reference · Academic Season 2026</p>
+      <p style="margin-top: 0.5rem;">
+        Engineered with Suricata DPI, Fail2Ban Host Defense, Linux Kernel iptables, and React Industrial SOC
+      </p>
+    </footer>
+
+  </div>
+
+</body>
+</html>
